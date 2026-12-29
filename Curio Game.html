@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Curio Trivia is a free daily trivia game. Answer questions, earn coins, open mystery boxes and collect rare curios.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Curio">
+<meta name="theme-color" content="#0f6b6f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%AE%3C/text%3E%3C/svg%3E">
+<style>:root{box-sizing:border-box}*,*:before,*:after{box-sizing:inherit}body{margin:0;padding-top:env(safe-area-inset-top,0px)}[hidden]{display:none!important}</style>
+<title>Curio Trivia - free daily trivia game with collectibles</title>
+<meta name="claude:search" content="A daily trivia game. Answer three daily questions to win collectible curios, or play endless mode without limit to earn coins, with rarer items for harder questions. Each curio comes in eight versions, from classic to celestial. Correct daily answers also earn coins to spend on mystery boxes in a Shop tab. A Collection tab shows every curio in a display cabinet, and each question is color highlighted by difficulty.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Inter:wght@400;600&display=swap">
+<style>
+/* layout: today's three questions on top, curio cabinet below */
+:root{--bg:#eef2f1;--card:#fff;--fg:#17272b;--mute:#55696d;--line:#c9d5d4;--accent:#0f6b6f;--on:#fff;--good:#1f7a3d;--bad:#b3362f;--common:#2f7d45;--rare:#2b5fc4;--legend:#a86a00;--mythic:#a3127f;--super:#7a35b5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b1e;--card:#17282c;--fg:#e6f0ee;--mute:#9bb1b3;--line:#2c454a;--accent:#5cc9c3;--on:#08181a;--good:#6fd58e;--bad:#ff8a80;--common:#72d08c;--rare:#83abff;--legend:#f2b33d;--mythic:#ff7ad1;--super:#c79bff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b1e;--card:#17282c;--fg:#e6f0ee;--mute:#9bb1b3;--line:#2c454a;--accent:#5cc9c3;--on:#08181a;--good:#6fd58e;--bad:#ff8a80;--common:#72d08c;--rare:#83abff;--legend:#f2b33d;--mythic:#ff7ad1;--super:#c79bff;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:620px;margin:0 auto;padding-block:28px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.15}h1{font-size:34px}h2{font-size:22px;margin-top:12px}
+p{margin:0}.mute{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.tier{font-weight:600;font-size:13px}.t0{color:var(--common)}.t1{color:var(--rare)}.t2{color:var(--legend)}.t3{color:var(--mythic)}.t4{color:var(--super)}
+.q{font-size:17px;font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:460px){.opts{grid-template-columns:1fr}}
+button{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;text-align:left}
+button:hover:enabled{border-color:var(--accent)}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{cursor:default}button.right{border:2px solid var(--good)}button.wrong{border:2px solid var(--bad)}
+.go{background:var(--accent);color:var(--on);border-color:var(--accent);text-align:center;font-weight:600}
+.res{font-weight:600}.ok{color:var(--good)}.no{color:var(--bad)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.slot{background:var(--card);border:2px solid currentColor;border-radius:10px;padding:10px 4px;text-align:center;min-height:92px}
+.slot b{display:block;font-size:32px;line-height:1.3}.slot span{font-size:12px;color:var(--fg);display:block}
+.slot.empty{border:1px dashed var(--line);background:none}.slot.empty b,.slot.empty span{color:var(--mute)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:520px){.tabs{grid-template-columns:1fr 1fr}}
+.coins{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.box{display:flex;flex-direction:column;gap:6px;text-align:center}.box b{font-size:30px;line-height:1.2}.box small{color:var(--mute);font-size:12px;flex:1}
+.box button{text-align:center;font-weight:600}.box button:disabled{opacity:.5}
+.levels{display:flex;flex-wrap:wrap;gap:8px}.levels button{flex:1;text-align:center}.levels button[aria-pressed="true"]{border:2px solid var(--accent);font-weight:600}
+.tabs button{text-align:center;font-weight:600}.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.pane{display:flex;flex-direction:column;gap:16px}[hidden]{display:none!important}
+.card.d0,.card.d1,.card.d2{border-width:3px}
+.d0{--tc:var(--common)}.d1{--tc:var(--rare)}.d2{--tc:var(--legend)}
+.card.d0,.card.d1,.card.d2{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 9%,var(--card))}
+.badge{align-self:flex-start;background:var(--tc);color:var(--card);border-radius:99px;padding:3px 12px;font-weight:600;font-size:13px}
+.slot.v1{background:linear-gradient(160deg,color-mix(in srgb,#f2b33d 55%,var(--card)),var(--card) 75%)}
+.slot.v2{background:linear-gradient(135deg,color-mix(in srgb,#ff5fa2 40%,var(--card)),color-mix(in srgb,#ffd84d 40%,var(--card)),color-mix(in srgb,#3fd6c0 40%,var(--card)),color-mix(in srgb,#8b7bff 45%,var(--card)))}
+.slot.v3{background:linear-gradient(160deg,color-mix(in srgb,#8d9aa8 50%,var(--card)),var(--card) 75%)}
+.slot.v4{background:linear-gradient(160deg,color-mix(in srgb,#5ec8ff 45%,var(--card)),var(--card) 75%)}
+.slot.v5{background:linear-gradient(0deg,color-mix(in srgb,#ff6a2b 50%,var(--card)),var(--card) 75%)}
+.slot.v6{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,#5b2a86 60%,var(--card)),color-mix(in srgb,#5b2a86 20%,var(--card)))}
+.slot.v7{background:radial-gradient(circle at 50% 25%,color-mix(in srgb,#fff6c2 75%,var(--card)),color-mix(in srgb,#7fa8ff 45%,var(--card)) 55%,color-mix(in srgb,#c77dff 45%,var(--card)));box-shadow:0 0 12px #9d8cff}
+.card.festive{border:3px solid #c99a2e}.festive .badge{--tc:#8a5a00}.slot.festive{border-color:#c99a2e;background:radial-gradient(circle at 50% 20%,color-mix(in srgb,#ffd66b 60%,var(--card)),color-mix(in srgb,#7a5cff 35%,var(--card)))}
+.t5,.slot small.t5{color:#c2410c}.slot.t5{border-color:#e0621a}.card.curio,.area.curio{border:3px solid #e0621a}
+.slot small{display:block;font-size:11px;color:var(--fg)}
+.area{border:1px solid var(--line);border-radius:10px;padding:12px}
+.area summary{cursor:pointer;font:600 18px/1.4 Fraunces,Georgia,serif}.area summary span{font-family:Inter,system-ui,sans-serif;font-weight:400}
+.area[open] summary{margin-bottom:10px}
+.slot small.t0{color:var(--common)}.slot small.t1{color:var(--rare)}.slot small.t2{color:var(--legend)}.slot small.t3{color:var(--mythic)}.slot small.t4{color:var(--super)}
+.slot:not(.empty) small{color:var(--fg)}
+.odds summary{cursor:pointer;font-weight:600;font-size:13px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px;font-size:13px}@media(max-width:460px){.cols{grid-template-columns:1fr}}
+.line{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.progress{margin-top:8px;font-size:13px;font-weight:600}
+progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:14px;border:0;border-radius:99px;overflow:hidden;background:var(--line);color:var(--accent)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}
+#reveal{border:0;padding:24px 16px;width:min(320px,calc(100vw - 32px));border-radius:16px;background:var(--card);color:var(--fg);text-align:center;overflow:hidden}
+#reveal::backdrop{background:rgba(5,15,18,.75)}
+.stage{position:relative;height:210px;display:grid;place-items:center}
+.stage .gift{font-size:96px;line-height:1;animation:shake 1.2s ease-in both}
+.stage .slot{width:170px;padding:18px 8px;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}.stage .slot b{font-size:72px}.stage .slot span{font-size:15px;font-weight:600}
+.spark{position:absolute;left:50%;top:50%;font-size:22px;pointer-events:none;animation:fly .9s ease-out both}
+#reveal-go{width:100%;margin-top:12px;text-align:center}
+@keyframes shake{0%{transform:scale(.6)}15%{transform:scale(1)}30%,50%,70%{transform:rotate(-10deg)}40%,60%,80%{transform:rotate(10deg)}90%{transform:scale(1.15)}100%{transform:scale(1.35)}}
+@keyframes pop{from{transform:scale(.2) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes fly{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.stage *{animation:none!important}.spark{display:none}}
+button,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{min-height:48px}.area summary,.odds summary{min-height:44px;display:list-item;align-content:center}
+@media(hover:none){button:hover:enabled{border-color:var(--line)}.tabs button[aria-selected="true"]:hover{border-color:var(--accent)}}
+@media(max-width:600px){
+  main{padding-top:16px;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}h1{font-size:28px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+  .tabs button{padding:6px 2px;font-size:13px;line-height:1.25}.tabs #count{display:block;font-size:11px;font-weight:400}
+  .boxes{grid-template-columns:1fr 1fr}.shelf{grid-template-columns:repeat(3,1fr)}}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#who{font-weight:700;font-size:16px;text-align:right;overflow-wrap:anywhere;min-width:0;max-width:45%}.top h1{flex:none}
+#signup{border:0;border-radius:16px;padding:24px 16px;width:min(320px,calc(100vw - 32px));background:var(--card);color:var(--fg)}
+#signup::backdrop{background:rgba(5,15,18,.75)}#signup form{display:flex;flex-direction:column;gap:12px}
+#signup input{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.tabs{grid-template-columns:repeat(5,1fr)}@media(max-width:600px){.tabs{grid-template-columns:repeat(5,1fr)}.tabs button{font-size:12px}}
+#friends input,#friends select{font:inherit;font-size:16px;width:100%;min-height:48px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+#friends button{text-align:center}.field{display:flex;flex-direction:column;gap:4px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header><div class="top"><h1>Curio trivia</h1><b id="who"></b></div><p>Three daily questions, plus endless mode. Get all three right for a bonus item. Harder questions pay rarer curios, and medium can drop Super Rare and hard can drop Mythic.</p><p class="coins" id="coins" aria-live="polite"></p><div class="progress"><div class="line"><label for="bar">Collection progress</label><span id="progress-text"></span></div><progress id="bar" value="0" max="1"></progress></div>
+<p class="mute" id="status"></p></header>
+<nav class="tabs" role="tablist"><button role="tab" id="tab-today" aria-controls="today">Daily</button><button role="tab" id="tab-endless" aria-controls="endless">Endless</button><button role="tab" id="tab-shop" aria-controls="shop">Shop</button><button role="tab" id="tab-collection" aria-controls="collection">Collection <span id="count"></span></button><button role="tab" id="tab-friends" aria-controls="friends">Friends</button></nav>
+<div id="today" class="pane" role="tabpanel"></div>
+<div id="endless" class="pane" role="tabpanel" hidden><div class="levels" id="levels"></div><p class="mute" id="score" aria-live="polite"></p><div id="round" class="pane"></div></div>
+<div id="shop" class="pane" role="tabpanel" hidden><p class="mute">Coins for a correct answer. Daily: Easy 10, Medium 20, Hard 40. Endless: Easy 5, Medium 10, Hard 15.</p><div class="card" id="opened" aria-live="polite" hidden></div>
+<p class="mute">Every mystery box has a 10% chance to give two items.</p><h2>Curio box</h2><div class="boxes" id="curio-box"></div><h2>Rarity boxes</h2><p class="mute">A random item of that rarity. Version odds: ⚪ 34.5%, 🥈 20%, ❄️ 15%, 🔥 13%, ✨ 10%, 🌑 5%, 🌈 2%, 💫 0.5%.</p><div class="boxes" id="rarity-boxes"></div>
+<h2>Version boxes</h2><p class="mute">A random item in that version. Rarity odds: Common 50%, Rare 28%, Super Rare 12%, Legendary 8%, Mythic 2%.</p><div class="boxes" id="version-boxes"></div></div>
+<div id="collection" class="pane" role="tabpanel" hidden><h2>Your cabinet</h2><p class="mute">Each version has its own area, from most to least common. Tap an area to open or close it. A duplicate moves up to the next version. Every question has its own odds, and harder ones favor the rare versions.</p><div class="card" id="rarest"></div><div id="cabinet" class="pane"></div></div>
+<div id="friends" class="pane" role="tabpanel" hidden><div id="friends-body" class="pane"></div></div>
+</main>
+<dialog id="signup" aria-labelledby="signup-title"><form id="signup-form"><h2 id="signup-title">Make a username</h2><input id="signup-name" aria-labelledby="signup-title" maxlength="20" required pattern=".*\S.*" autocomplete="off" placeholder="Type a username"><p class="res no" id="signup-error"></p><button class="go">Start playing</button></form></dialog>
+<dialog id="reveal" aria-label="Mystery box"><div class="stage" id="stage"></div><p class="res" id="reveal-text" aria-live="polite"></p><button class="go" id="reveal-go"></button></dialog>
+<script>
+// Paste your Supabase Project URL and publishable (anon) key between the quotes.
+const CLOUD={url:"",key:""};
+const BANK=[[["What planet is known as the Red Planet?", "Mars", "Venus", "Jupiter", "Mercury"], ["How many sides does a hexagon have?", "Six", "Five", "Seven", "Eight"], ["What is the largest ocean on Earth?", "Pacific", "Atlantic", "Indian", "Arctic"], ["What gas do plants absorb from the air?", "Carbon dioxide", "Oxygen", "Helium", "Hydrogen"], ["How many days are in a leap year?", "366", "365", "364", "367"], ["What is the capital of France?", "Paris", "Lyon", "Marseille", "Nice"], ["Which animal is the tallest on land?", "Giraffe", "Elephant", "Camel", "Moose"], ["What do bees make?", "Honey", "Silk", "Milk", "Amber"], ["What is frozen water called?", "Ice", "Steam", "Dew", "Mist"], ["How many continents are there in the common English-language model?", "Seven", "Five", "Six", "Eight"], ["Which color do you get by mixing blue and yellow?", "Green", "Purple", "Orange", "Brown"], ["What is the largest mammal?", "Blue whale", "African elephant", "Whale shark", "Giraffe"], ["Who wrote Romeo and Juliet?", "William Shakespeare", "Charles Dickens", "Jane Austen", "Mark Twain"], ["In which direction does the sun rise?", "East", "West", "North", "South"], ["How many legs does a spider have?", "Eight", "Six", "Ten", "Twelve"], ["Which instrument has 88 keys on a standard model?", "Piano", "Organ", "Accordion", "Harpsichord"], ["What is the capital of Japan?", "Tokyo", "Kyoto", "Osaka", "Nagoya"], ["What is a baby kangaroo called?", "Joey", "Cub", "Kit", "Calf"], ["Which is the closest star to Earth?", "The Sun", "Sirius", "Polaris", "Proxima Centauri"], ["How many minutes are in two hours?", "120", "100", "140", "180"], ["What fruit is dried to make a raisin?", "Grape", "Plum", "Fig", "Date"], ["Which country gifted the Statue of Liberty to the US?", "France", "Britain", "Spain", "Italy"], ["What organ pumps blood through the body?", "Heart", "Liver", "Lungs", "Kidneys"], ["How many players from one soccer team are on the field at kickoff?", "11", "9", "10", "12"], ["What is the freezing point of water in Fahrenheit?", "32", "0", "100", "212"], ["What is the capital of Italy?", "Rome", "Milan", "Venice", "Naples"], ["How many colors are traditionally listed in a rainbow?", "Seven", "Five", "Six", "Nine"], ["What do caterpillars turn into?", "Butterflies or moths", "Beetles", "Dragonflies", "Bees"], ["Which animal is known for its black and white stripes?", "Zebra", "Leopard", "Giraffe", "Hyena"], ["How many sides does a triangle have?", "Three", "Two", "Four", "Five"], ["What is the largest planet in our solar system?", "Jupiter", "Saturn", "Neptune", "Earth"], ["Which season comes after winter?", "Spring", "Summer", "Autumn", "Monsoon"], ["What is the main source of energy for Earth's climate?", "The Sun", "The Moon", "Volcanoes", "Wind"], ["How many months have 31 days?", "Seven", "Five", "Six", "Eight"], ["What is a group of lions called?", "Pride", "Pack", "Herd", "Flock"], ["Which bird is famous for mimicking human speech?", "Parrot", "Penguin", "Ostrich", "Swan"], ["What is the capital of the United Kingdom?", "London", "Edinburgh", "Manchester", "Dublin"], ["How many zeros are in one thousand?", "Three", "Two", "Four", "Five"], ["What do you call a shape with four equal sides and right angles?", "Square", "Rhombus", "Trapezoid", "Pentagon"], ["Which sport uses a shuttlecock?", "Badminton", "Tennis", "Squash", "Volleyball"], ["What is the US national bird?", "Bald eagle", "Turkey", "Hawk", "Cardinal"], ["Which part of a plant is usually underground?", "Root", "Leaf", "Flower", "Fruit"], ["How many weeks are in a year, rounded down?", "52", "48", "50", "54"], ["What is the opposite of north?", "South", "East", "West", "Up"], ["Which animal is known as man's best friend?", "Dog", "Cat", "Horse", "Rabbit"], ["What is the boiling point of water in Celsius at sea level?", "100", "90", "120", "212"], ["Which country is shaped like a boot?", "Italy", "Greece", "Chile", "Norway"], ["What is half of 50?", "25", "20", "30", "15"], ["Which fruit has its seeds on the outside?", "Strawberry", "Apple", "Cherry", "Peach"], ["What do cows mainly eat?", "Grass", "Fish", "Insects", "Meat"], ["What is the capital of Germany?", "Berlin", "Munich", "Hamburg", "Frankfurt"], ["What color is a ripe banana usually?", "Yellow", "Blue", "Purple", "Pink"], ["How many hours are in a day?", "24", "12", "20", "36"], ["Which animal says \"moo\"?", "Cow", "Sheep", "Pig", "Goat"], ["How many wheels does a tricycle have?", "Three", "Two", "Four", "One"], ["What do you use to see stars up close?", "Telescope", "Microscope", "Periscope", "Stethoscope"], ["Which month comes right after June?", "July", "May", "August", "September"], ["What is the largest land animal?", "African elephant", "Hippopotamus", "White rhinoceros", "Giraffe"], ["What is a baby cat called?", "Kitten", "Puppy", "Cub", "Foal"], ["How many cents are in a US quarter?", "25", "10", "50", "5"], ["Which shape has no corners?", "Circle", "Square", "Triangle", "Rectangle"], ["What is the capital of the United States?", "Washington, D.C.", "New York City", "Philadelphia", "Boston"], ["Which animal carries its house on its back?", "Snail", "Frog", "Mouse", "Squirrel"], ["How many letters are in the English alphabet?", "26", "24", "25", "28"], ["What do you call water falling from clouds as liquid?", "Rain", "Hail", "Fog", "Frost"], ["Which sense do you use your ears for?", "Hearing", "Sight", "Taste", "Smell"], ["What is 9 plus 6?", "15", "14", "16", "13"], ["Which of these is a primary color of paint?", "Red", "Green", "Orange", "Purple"], ["Where does a penguin mostly live in the wild?", "Southern Hemisphere", "North Pole", "Sahara", "Amazon rainforest"], ["What is the hardest substance in the human body?", "Tooth enamel", "Bone", "Cartilage", "Fingernail"], ["How many days are in a week?", "Seven", "Five", "Six", "Eight"], ["Which animal is famous for building dams?", "Beaver", "Otter", "Raccoon", "Badger"], ["What is the capital of China?", "Beijing", "Shanghai", "Hong Kong", "Guangzhou"], ["What do you call a person who flies an airplane?", "Pilot", "Sailor", "Conductor", "Chauffeur"], ["Which vegetable is known for making people cry when cut?", "Onion", "Carrot", "Potato", "Lettuce"], ["How many years are in a century?", "100", "10", "50", "1000"], ["Which planet do we live on?", "Earth", "Mars", "Venus", "Jupiter"], ["What is the young of a frog called?", "Tadpole", "Fry", "Larva fish", "Hatchling bird"], ["Which instrument do you beat with sticks?", "Drum", "Flute", "Violin", "Trumpet"], ["What is 10 times 10?", "100", "20", "110", "1000"], ["Which big cat has a mane?", "Male lion", "Tiger", "Leopard", "Cheetah"], ["What is the main ingredient in bread?", "Flour", "Sugar", "Butter", "Rice"], ["Which direction is opposite of left?", "Right", "Up", "Down", "Back"], ["How many fingers, including thumbs, are on two typical hands?", "Ten", "Eight", "Twelve", "Nine"]], [["What is the chemical symbol for gold?", "Au", "Ag", "Gd", "Go"], ["Which is the longest bone in the human body?", "Femur", "Tibia", "Humerus", "Spine"], ["What is the capital of Australia?", "Canberra", "Sydney", "Melbourne", "Perth"], ["In what year did the Titanic sink?", "1912", "1905", "1918", "1923"], ["Who painted the ceiling of the Sistine Chapel?", "Michelangelo", "Raphael", "Leonardo da Vinci", "Donatello"], ["What is the smallest prime number?", "2", "1", "3", "5"], ["Which planet has the most prominent ring system?", "Saturn", "Uranus", "Neptune", "Jupiter"], ["What is the hardest natural mineral on the Mohs scale?", "Diamond", "Corundum", "Topaz", "Quartz"], ["Which gas makes up most of Earth's atmosphere?", "Nitrogen", "Oxygen", "Argon", "Carbon dioxide"], ["Who wrote Pride and Prejudice?", "Jane Austen", "Emily Brontë", "Mary Shelley", "George Eliot"], ["What is the capital of Canada?", "Ottawa", "Toronto", "Vancouver", "Montreal"], ["Which was the first US national park?", "Yellowstone", "Yosemite", "Glacier", "Grand Canyon"], ["How many bones does a typical adult human have?", "206", "186", "226", "300"], ["Which metal is liquid at room temperature?", "Mercury", "Lead", "Tin", "Zinc"], ["In which year did humans first land on the Moon?", "1969", "1965", "1971", "1973"], ["What is the square root of 144?", "12", "14", "11", "16"], ["Which river flows through Cairo?", "Nile", "Tigris", "Niger", "Jordan"], ["What part of a cell is known as its powerhouse?", "Mitochondrion", "Nucleus", "Ribosome", "Vacuole"], ["Who was the first US president to live in the White House?", "John Adams", "George Washington", "Thomas Jefferson", "James Madison"], ["What is the largest desert that is hot?", "Sahara", "Gobi", "Kalahari", "Mojave"], ["Which blood type is called the universal red cell donor?", "O negative", "AB positive", "A negative", "O positive"], ["What is the main ingredient in guacamole?", "Avocado", "Tomatillo", "Green pepper", "Pea"], ["Which country has the city of Marrakesh?", "Morocco", "Egypt", "Tunisia", "Jordan"], ["How many strings does a standard violin have?", "Four", "Five", "Six", "Three"], ["Which US state is Glacier National Park in?", "Montana", "Wyoming", "Idaho", "Colorado"], ["What is the capital of Spain?", "Madrid", "Barcelona", "Seville", "Valencia"], ["Who is credited with the three laws of motion?", "Isaac Newton", "Galileo Galilei", "Albert Einstein", "Johannes Kepler"], ["What is the chemical symbol for sodium?", "Na", "So", "Sd", "S"], ["Which is the largest island in the world?", "Greenland", "New Guinea", "Borneo", "Madagascar"], ["In what year did the Berlin Wall fall?", "1989", "1987", "1991", "1993"], ["How many players are on a basketball team on the court?", "Five", "Six", "Seven", "Four"], ["Which organ produces insulin?", "Pancreas", "Liver", "Kidney", "Spleen"], ["Who wrote The Odyssey, by tradition?", "Homer", "Virgil", "Sophocles", "Plato"], ["What is the capital of Egypt?", "Cairo", "Alexandria", "Giza", "Luxor"], ["Which planet is closest to the Sun?", "Mercury", "Venus", "Mars", "Earth"], ["What is the currency of Japan?", "Yen", "Won", "Yuan", "Baht"], ["Who painted the Mona Lisa?", "Leonardo da Vinci", "Michelangelo", "Raphael", "Caravaggio"], ["Which mountain range includes Mount Everest?", "Himalayas", "Andes", "Alps", "Rockies"], ["What is 7 multiplied by 8?", "56", "54", "64", "48"], ["Which US state is the largest by area?", "Alaska", "Texas", "California", "Montana"], ["What is the largest organ of the human body?", "Skin", "Liver", "Brain", "Lungs"], ["Which language has the most native speakers?", "Mandarin Chinese", "English", "Hindi", "Arabic"], ["What is the capital of Brazil?", "Brasília", "Rio de Janeiro", "São Paulo", "Salvador"], ["How many degrees are in a right angle?", "90", "45", "180", "360"], ["Which scientist developed the theory of general relativity?", "Albert Einstein", "Niels Bohr", "Isaac Newton", "Marie Curie"], ["What is the process by which plants make food?", "Photosynthesis", "Respiration", "Fermentation", "Osmosis"], ["Which ocean lies between Africa and Australia?", "Indian", "Atlantic", "Pacific", "Arctic"], ["Who was the first person to walk on the Moon?", "Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "John Glenn"], ["What is the capital of South Korea?", "Seoul", "Busan", "Incheon", "Daegu"], ["Which instrument measures air pressure?", "Barometer", "Thermometer", "Hygrometer", "Anemometer"], ["What is the capital of Russia?", "Moscow", "Saint Petersburg", "Kazan", "Novosibirsk"], ["What is the chemical symbol for iron?", "Fe", "Ir", "In", "I"], ["Who wrote Hamlet?", "William Shakespeare", "Christopher Marlowe", "Ben Jonson", "John Donne"], ["In what year did World War II end?", "1945", "1944", "1946", "1939"], ["Which country is home to the kangaroo?", "Australia", "South Africa", "India", "Brazil"], ["What is the capital of Argentina?", "Buenos Aires", "Córdoba", "Santiago", "Montevideo"], ["Which vitamin does skin make from sunlight?", "Vitamin D", "Vitamin A", "Vitamin C", "Vitamin E"], ["How many sides does an octagon have?", "Eight", "Six", "Seven", "Ten"], ["Which is the longest mountain range on land?", "Andes", "Rockies", "Himalayas", "Alps"], ["Who invented the practical telephone patented in 1876?", "Alexander Graham Bell", "Thomas Edison", "Nikola Tesla", "Samuel Morse"], ["What is the capital of Norway?", "Oslo", "Bergen", "Stockholm", "Copenhagen"], ["Which blood cells carry oxygen?", "Red blood cells", "White blood cells", "Platelets", "Plasma cells"], ["What is 15 percent of 200?", "30", "15", "20", "35"], ["Which continent is the Atacama Desert on?", "South America", "Africa", "Asia", "Australia"], ["Who wrote the Harry Potter books?", "J. K. Rowling", "Roald Dahl", "C. S. Lewis", "Philip Pullman"], ["What is the largest internal organ in the human body?", "Liver", "Heart", "Stomach", "Kidney"], ["Which gas do humans need to breathe to survive?", "Oxygen", "Nitrogen", "Helium", "Neon"], ["What is the capital of Thailand?", "Bangkok", "Chiang Mai", "Hanoi", "Phnom Penh"], ["Which US state is nicknamed the Sunshine State?", "Florida", "California", "Arizona", "Hawaii"], ["How many squares are on a standard chessboard of single squares?", "64", "32", "81", "100"], ["Which chess piece moves only diagonally?", "Bishop", "Rook", "Knight", "King"], ["Who was the first president of the United States?", "George Washington", "John Adams", "Thomas Jefferson", "Benjamin Franklin"], ["What is the capital of Greece?", "Athens", "Sparta", "Thessaloniki", "Patras"], ["Which animal is the fastest on land?", "Cheetah", "Lion", "Pronghorn", "Greyhound"], ["What is the freezing point of water in Celsius?", "0", "32", "-10", "100"], ["Which planet is famous for its Great Red Spot?", "Jupiter", "Mars", "Saturn", "Neptune"], ["In which country are the Pyramids of Giza?", "Egypt", "Mexico", "Sudan", "Iraq"], ["What do you call a triangle with all sides equal?", "Equilateral", "Isosceles", "Scalene", "Right"], ["Which river flows through London?", "Thames", "Seine", "Danube", "Severn"], ["What is the capital of Portugal?", "Lisbon", "Porto", "Madrid", "Faro"], ["Which metal is the main part of steel?", "Iron", "Copper", "Aluminium", "Zinc"], ["How many Olympic rings are there?", "Five", "Four", "Six", "Seven"], ["Which is the smallest ocean?", "Arctic", "Indian", "Southern", "Atlantic"]], [["What is the capital of Burkina Faso?", "Ouagadougou", "Bamako", "Niamey", "Lomé"], ["In what year did Constantinople fall to the Ottomans?", "1453", "1204", "1492", "1389"], ["What is the chemical symbol for tungsten?", "W", "Tu", "Tn", "Tg"], ["Which is the deepest lake in the world?", "Baikal", "Tanganyika", "Superior", "Crater Lake"], ["Who composed The Rite of Spring?", "Igor Stravinsky", "Sergei Prokofiev", "Claude Debussy", "Béla Bartók"], ["How many hearts does an octopus have?", "Three", "One", "Two", "Four"], ["Which element has atomic number 26?", "Iron", "Cobalt", "Nickel", "Copper"], ["Who wrote the novel Middlemarch?", "George Eliot", "Thomas Hardy", "Charlotte Brontë", "Anthony Trollope"], ["What is the smallest country in the world by area?", "Vatican City", "Monaco", "Nauru", "San Marino"], ["Which treaty ended the Thirty Years' War?", "Peace of Westphalia", "Treaty of Utrecht", "Treaty of Versailles", "Treaty of Tordesillas"], ["What is the SI unit of electrical capacitance?", "Farad", "Henry", "Tesla", "Weber"], ["Which moon is the largest in the solar system?", "Ganymede", "Titan", "Callisto", "Europa"], ["In which year was Magna Carta sealed?", "1215", "1066", "1315", "1189"], ["What is the only mammal capable of true flight?", "Bat", "Flying squirrel", "Colugo", "Sugar glider"], ["Who formulated the uncertainty principle?", "Werner Heisenberg", "Niels Bohr", "Erwin Schrödinger", "Max Planck"], ["Which ancient wonder stood at Halicarnassus?", "A great mausoleum", "A giant lighthouse", "A colossal statue", "Hanging gardens"], ["What is the longest river entirely within one country?", "Yangtze", "Mississippi", "Volga", "Yellow River"], ["Which vitamin deficiency causes scurvy?", "Vitamin C", "Vitamin D", "Vitamin B1", "Vitamin K"], ["What was the first artificial satellite?", "Sputnik 1", "Explorer 1", "Vostok 1", "Telstar"], ["Which artist painted The Night Watch?", "Rembrandt", "Vermeer", "Frans Hals", "Rubens"], ["What is the capital of Mongolia?", "Ulaanbaatar", "Astana", "Bishkek", "Tashkent"], ["How many time zones does China officially use?", "One", "Three", "Four", "Five"], ["Which scientist's work led to the first smallpox vaccine?", "Edward Jenner", "Louis Pasteur", "Joseph Lister", "Robert Koch"], ["What is the rarest of these ABO and Rh blood types in the US?", "AB negative", "B negative", "O negative", "A negative"], ["Which strait separates Spain from Morocco?", "Gibraltar", "Bosporus", "Hormuz", "Messina"], ["What is the capital of Kazakhstan?", "Astana", "Almaty", "Tashkent", "Bishkek"], ["Which element has the chemical symbol Sb?", "Antimony", "Tin", "Strontium", "Samarium"], ["In what year was the Battle of Hastings?", "1066", "1086", "1016", "1215"], ["Who wrote One Hundred Years of Solitude?", "Gabriel García Márquez", "Jorge Luis Borges", "Mario Vargas Llosa", "Julio Cortázar"], ["What is the largest moon of Saturn?", "Titan", "Rhea", "Iapetus", "Enceladus"], ["Which physicist discovered the electron?", "J. J. Thomson", "Ernest Rutherford", "James Chadwick", "Michael Faraday"], ["What is the capital of New Zealand?", "Wellington", "Auckland", "Christchurch", "Dunedin"], ["How many bits are in one byte?", "Eight", "Four", "Sixteen", "Ten"], ["Which empire built Machu Picchu?", "Inca", "Maya", "Aztec", "Olmec"], ["What is the smallest bone in the human body?", "Stapes", "Incus", "Malleus", "Hyoid"], ["Who composed The Four Seasons?", "Antonio Vivaldi", "Johann Sebastian Bach", "George Frideric Handel", "Arcangelo Corelli"], ["Which gas has the chemical formula O3?", "Ozone", "Oxygen gas", "Methane", "Argon"], ["In what year did the French Revolution begin?", "1789", "1776", "1799", "1815"], ["What is the only even prime number?", "2", "4", "6", "8"], ["Which country has the most time zones, counting overseas territories?", "France", "Russia", "United States", "China"], ["Who painted Guernica?", "Pablo Picasso", "Salvador Dalí", "Joan Miró", "Francisco Goya"], ["What is the capital of Ethiopia?", "Addis Ababa", "Nairobi", "Asmara", "Kampala"], ["Which metal has the highest electrical conductivity?", "Silver", "Copper", "Gold", "Aluminium"], ["What is the study of fungi called?", "Mycology", "Phycology", "Entomology", "Ichthyology"], ["Which sea has no land coastline?", "Sargasso Sea", "Coral Sea", "Arabian Sea", "Tasman Sea"], ["Who wrote The Canterbury Tales?", "Geoffrey Chaucer", "John Milton", "Edmund Spenser", "Thomas Malory"], ["What is the value of the Roman numeral XC?", "90", "110", "60", "40"], ["Which planet rotates on its side?", "Uranus", "Neptune", "Saturn", "Venus"], ["What is the capital of Peru?", "Lima", "Cusco", "Quito", "La Paz"], ["Which scientist is famous for experiments on pea plant inheritance?", "Gregor Mendel", "Charles Darwin", "Francis Crick", "Carl Linnaeus"], ["What is the capital of Bhutan?", "Thimphu", "Kathmandu", "Dhaka", "Vientiane"], ["Which element has the chemical symbol K?", "Potassium", "Krypton", "Calcium", "Phosphorus"], ["Who wrote Crime and Punishment?", "Fyodor Dostoevsky", "Leo Tolstoy", "Anton Chekhov", "Ivan Turgenev"], ["In what year did the Western Roman Empire's last emperor fall?", "476", "410", "455", "527"], ["What is the capital of Madagascar?", "Antananarivo", "Maputo", "Port Louis", "Lusaka"], ["Which particle has no electric charge?", "Neutron", "Proton", "Electron", "Positron"], ["Who painted The Persistence of Memory?", "Salvador Dalí", "René Magritte", "Max Ernst", "Joan Miró"], ["What is the capital of Uruguay?", "Montevideo", "Asunción", "La Paz", "Paramaribo"], ["Which number is the Roman numeral MCM?", "1900", "2100", "1100", "1400"], ["What is the chemical formula of table salt?", "NaCl", "KCl", "NaOH", "CaCO3"], ["Who composed the opera The Magic Flute?", "Wolfgang Amadeus Mozart", "Giuseppe Verdi", "Richard Wagner", "Gioachino Rossini"], ["Which is the largest lake in Africa by area?", "Lake Victoria", "Lake Tanganyika", "Lake Malawi", "Lake Chad"], ["What is the capital of Iceland?", "Reykjavík", "Akureyri", "Nuuk", "Tórshavn"], ["Which scientist is known for discovering penicillin?", "Alexander Fleming", "Louis Pasteur", "Howard Florey", "Joseph Lister"], ["How many chromosomes are in a typical human body cell?", "46", "23", "44", "48"], ["Which dynasty built most of the Great Wall seen today?", "Ming", "Qin", "Han", "Tang"], ["What is the capital of Slovenia?", "Ljubljana", "Bratislava", "Zagreb", "Sarajevo"], ["Which element is the most abundant in the universe?", "Hydrogen", "Helium", "Oxygen", "Carbon"], ["Who wrote The Divine Comedy?", "Dante Alighieri", "Giovanni Boccaccio", "Petrarch", "Niccolò Machiavelli"], ["What is the SI unit of force?", "Newton", "Joule", "Pascal", "Watt"], ["Which planet has the shortest day?", "Jupiter", "Saturn", "Mercury", "Earth"], ["In which year did the US Declaration of Independence get adopted?", "1776", "1774", "1783", "1789"], ["What is the capital of Jordan?", "Amman", "Beirut", "Damascus", "Muscat"], ["Which organ in the body contains the islets of Langerhans?", "Pancreas", "Spleen", "Liver", "Thyroid"], ["What is the fear of spiders called?", "Arachnophobia", "Acrophobia", "Agoraphobia", "Ophidiophobia"], ["Which explorer led the first expedition to reach the South Pole?", "Roald Amundsen", "Robert Falcon Scott", "Ernest Shackleton", "Richard Byrd"], ["What is the capital of Myanmar?", "Naypyidaw", "Yangon", "Mandalay", "Bago"], ["Who wrote the novel Frankenstein?", "Mary Shelley", "Bram Stoker", "Robert Louis Stevenson", "Ann Radcliffe"], ["What is the derivative of x squared?", "2x", "x", "x squared", "2"], ["Which country has the most natural lakes?", "Canada", "Russia", "United States", "Finland"], ["How many faces does a dodecahedron have?", "12", "8", "10", "20"], ["What is the main gas in the Sun by mass?", "Hydrogen", "Helium", "Oxygen", "Nitrogen"], ["Which ancient city was buried by Vesuvius along with Herculaneum?", "Pompeii", "Carthage", "Ephesus", "Troy"]]], ITEMS=[[["🐚", "Spiral shell"], ["🍀", "Lucky clover"], ["🪶", "Blue feather"], ["🔑", "Brass key"], ["🧭", "Pocket compass"], ["🕯️", "Wax candle"], ["🎲", "Bone die"], ["🍄", "Red toadstool"], ["🧵", "Silk spool"], ["🪙", "Old coin"], ["🐌", "Garden snail"], ["🌰", "Golden acorn"], ["🍁", "Maple leaf"], ["🪨", "River stone"], ["🧩", "Puzzle piece"], ["🪁", "Paper kite"], ["🫖", "Tiny teapot"], ["🧸", "Patched bear"], ["🐞", "Ladybird"], ["🌵", "Pocket cactus"], ["🔔", "Brass bell"], ["✂️", "Silver scissors"], ["🪀", "Red yo-yo"], ["🍯", "Honey pot"]], [["🔮", "Seer's orb"], ["🏺", "Painted urn"], ["🦋", "Glass butterfly"], ["🗝️", "Skeleton key"], ["⏳", "Sand timer"], ["🔭", "Brass spyglass"], ["🎭", "Festival mask"], ["🪬", "Ward charm"], ["🦉", "Clockwork owl"], ["📜", "Sealed scroll"], ["🏮", "Paper lantern"], ["🎻", "Little violin"], ["🕰️", "Mantel clock"], ["🪞", "Silver mirror"], ["🐢", "Jade turtle"], ["🦚", "Peacock charm"], ["⚓", "Captain's anchor"], ["🗺️", "Treasure map"], ["🧪", "Alchemy vial"], ["🪄", "Magic wand"]], [["👑", "Lost crown"], ["🐉", "Sleeping dragon"], ["💎", "Heart diamond"], ["☄️", "Fallen comet"], ["🦄", "Unicorn figure"], ["🔱", "Sea trident"], ["🪐", "Pocket planet"], ["🦅", "Sun eagle"], ["🏆", "Champion's cup"], ["🌋", "Bottled volcano"], ["🌙", "Moon shard"], ["🐋", "Sky whale"], ["🦖", "Tiny tyrant"], ["🛸", "Lost saucer"], ["🌌", "Jarred galaxy"], ["🐲", "Jade dragon mask"]], [["🌠", "Wishing star"], ["🌳", "World tree"], ["🧿", "Eye of ages"]], [["🎐", "Wind chime"], ["🪅", "Star piñata"], ["🧲", "Lodestone"], ["🏹", "Ranger's bow"], ["🛡️", "Knight's shield"], ["🗡️", "Silver dagger"], ["🦩", "Glass flamingo"], ["🐙", "Tiny kraken"], ["🎠", "Carousel horse"], ["🪆", "Nesting doll"], ["🪔", "Oil lamp"], ["🦂", "Amber scorpion"]]];
+// extra questions for Endless only, so the daily rotation stays the same
+const MORE=[[["What color do you get by mixing red and white?", "Pink", "Purple", "Orange", "Brown"], ["How many sides does a pentagon have?", "Five", "Four", "Six", "Seven"], ["Which animal is famous for its very long trunk?", "Elephant", "Rhino", "Hippo", "Tapir"], ["What is a baby dog called?", "Puppy", "Kitten", "Calf", "Joey"], ["Which meal is usually eaten first in the day?", "Breakfast", "Lunch", "Dinner", "Supper"], ["How many months are in a year?", "12", "10", "11", "13"], ["What do you wear on your feet inside shoes?", "Socks", "Gloves", "Scarves", "Belts"], ["Which animal produces wool?", "Sheep", "Cow", "Pig", "Horse"], ["What is the color of a typical emerald?", "Green", "Red", "Blue", "Yellow"], ["How many seconds are in one minute?", "60", "30", "90", "100"], ["Which day comes after Friday?", "Saturday", "Thursday", "Sunday", "Monday"], ["What do you call a house made of blocks of snow?", "Igloo", "Tepee", "Yurt", "Cabin"], ["Which animal is known for hopping and having long ears?", "Rabbit", "Mole", "Otter", "Hedgehog"], ["What is 5 plus 7?", "12", "11", "13", "14"], ["Which tool is used to hit nails?", "Hammer", "Saw", "Wrench", "Pliers"], ["What do you call a baby sheep?", "Lamb", "Kid", "Foal", "Piglet"], ["Which part of the body do you use to smell?", "Nose", "Ear", "Elbow", "Knee"], ["What is the opposite of hot?", "Cold", "Warm", "Dry", "Bright"], ["How many sides does a square have?", "Four", "Three", "Five", "Six"], ["Which vehicle travels on rails?", "Train", "Bus", "Boat", "Bicycle"], ["What do you call a place where books are borrowed?", "Library", "Bakery", "Museum", "Pharmacy"], ["Which fruit is used to make most wine?", "Grape", "Banana", "Melon", "Mango"], ["What is the largest bird by height?", "Ostrich", "Eagle", "Swan", "Turkey"], ["Which animal is often called the king of the jungle?", "Lion", "Bear", "Wolf", "Gorilla"], ["What is 20 minus 8?", "12", "10", "14", "8"], ["Which object tells you the time?", "Clock", "Compass", "Ruler", "Scale"], ["What do you call a baby cow?", "Calf", "Lamb", "Pup", "Chick"], ["Which season is usually the warmest?", "Summer", "Winter", "Spring", "Autumn"], ["How many wheels does a typical bicycle have?", "Two", "One", "Three", "Four"], ["Which insect glows in the dark?", "Firefly", "Ant", "Housefly", "Cricket"], ["What is the name of the toy cowboy in Toy Story?", "Woody", "Buzz", "Rex", "Andy"], ["Which sea animal has eight arms?", "Octopus", "Starfish", "Crab", "Dolphin"], ["What color is a typical fire truck in the US?", "Red", "Green", "Purple", "Brown"], ["Which shape is a standard soccer ball?", "Sphere", "Cube", "Cone", "Cylinder"], ["What is 3 times 3?", "9", "6", "12", "8"], ["Which food is made from milk?", "Cheese", "Bread", "Pasta", "Jam"], ["What do you use to write on a blackboard?", "Chalk", "Crayon", "Paint", "Ink"], ["Which animal has a pouch and eats eucalyptus?", "Koala", "Panda", "Sloth", "Lemur"], ["How many eyes does a typical human have?", "Two", "One", "Three", "Four"], ["What is the frozen dessert often served in a cone?", "Ice cream", "Pudding", "Jelly", "Custard"], ["Which animal is known for saying oink?", "Pig", "Goat", "Hen", "Donkey"], ["What do you call a baby horse?", "Foal", "Calf", "Kid", "Cub"], ["Which animal is famous for its very slow movement and hanging in trees?", "Sloth", "Cheetah", "Hare", "Falcon"], ["What do you call a baby duck?", "Duckling", "Gosling", "Cygnet", "Chick"], ["Which item protects you from rain?", "Umbrella", "Sunglasses", "Fan", "Whistle"], ["How many dimes make one dollar?", "10", "5", "20", "100"], ["What do you call the person who teaches a class?", "Teacher", "Pilot", "Chef", "Dentist"], ["Which doctor mainly looks after teeth?", "Dentist", "Vet", "Optician", "Surgeon"], ["What is the sound a duck makes?", "Quack", "Oink", "Neigh", "Hiss"], ["Which animal is the largest of the big cats?", "Tiger", "Cheetah", "Lynx", "Puma"], ["What is the color of chlorophyll-rich leaves?", "Green", "Blue", "White", "Black"], ["Which number comes after 99?", "100", "98", "101", "110"], ["What do you call a group of fish swimming together?", "School", "Herd", "Pack", "Swarm"], ["Which body of water is salty and vast?", "Ocean", "Pond", "Stream", "Puddle"], ["What fruit is yellow, sour and oval?", "Lemon", "Cherry", "Plum", "Kiwi"], ["Which sport uses a bat and bases?", "Baseball", "Golf", "Hockey", "Rugby"], ["What do you call the meal eaten in the middle of the day?", "Lunch", "Breakfast", "Supper", "Brunch buffet"], ["Which animal is known for a shell and moving slowly on land?", "Tortoise", "Eel", "Bat", "Fox"], ["What is half of a dozen?", "Six", "Four", "Eight", "Twelve"], ["Which holiday is known for carved pumpkins?", "Halloween", "Easter", "Thanksgiving", "Valentine's Day"], ["What do plants mainly need from the sky to grow?", "Rain and sunlight", "Thunder", "Rainbows", "Fog horns"], ["Which animal has a very long neck and eats from treetops?", "Giraffe", "Zebra", "Buffalo", "Boar"], ["How many legs does an insect have?", "Six", "Four", "Eight", "Ten"], ["What do you call the top of a mountain?", "Summit", "Valley", "Base", "Delta"], ["Which instrument has strings and is played with a bow?", "Violin", "Flute", "Tuba", "Drum"], ["What is the first letter of the English alphabet?", "A", "B", "E", "Z"], ["Which animal is known for squirting ink?", "Squid", "Seal", "Salmon", "Turtle"]], [["What is the capital of Austria?", "Vienna", "Salzburg", "Graz", "Innsbruck"], ["What is the capital of Belgium?", "Brussels", "Antwerp", "Bruges", "Ghent"], ["What is the capital of Sweden?", "Stockholm", "Gothenburg", "Malmö", "Uppsala"], ["What is the capital of Denmark?", "Copenhagen", "Aarhus", "Odense", "Aalborg"], ["What is the capital of Ireland?", "Dublin", "Cork", "Galway", "Limerick"], ["What is the capital of Cuba?", "Havana", "Santiago de Cuba", "Camagüey", "Trinidad"], ["What is the capital of Kenya?", "Nairobi", "Mombasa", "Kisumu", "Nakuru"], ["What is the capital of Poland?", "Warsaw", "Kraków", "Gdańsk", "Wrocław"], ["What is the chemical symbol for silver?", "Ag", "Si", "Sv", "Au"], ["What is the chemical symbol for potassium's neighbor calcium?", "Ca", "C", "Cl", "Cm"], ["What is the chemical symbol for lead?", "Pb", "Ld", "Le", "Pl"], ["What is the chemical symbol for helium?", "He", "H", "Hl", "Hm"], ["How many planets are in our solar system?", "Eight", "Seven", "Nine", "Ten"], ["Which planet is known for being the hottest?", "Venus", "Mercury", "Mars", "Jupiter"], ["How many chambers does a human heart have?", "Four", "Two", "Three", "Five"], ["How many teeth does a full adult set usually have?", "32", "28", "30", "36"], ["What is the largest country by area?", "Russia", "Canada", "China", "United States"], ["Which is the smallest continent by area?", "Australia", "Europe", "Antarctica", "South America"], ["Which US state is made up of islands in the Pacific?", "Hawaii", "Alaska", "Florida", "Maine"], ["Which river runs through Paris?", "Seine", "Loire", "Rhône", "Rhine"], ["In which country is the Taj Mahal?", "India", "Pakistan", "Iran", "Nepal"], ["In which city is the Colosseum?", "Rome", "Athens", "Istanbul", "Naples"], ["Which country is famous for the maple leaf flag?", "Canada", "Norway", "Austria", "Peru"], ["Who painted The Starry Night?", "Vincent van Gogh", "Claude Monet", "Paul Cézanne", "Edvard Munch"], ["Who painted The Scream?", "Edvard Munch", "Gustav Klimt", "Henri Matisse", "Paul Klee"], ["Who wrote Oliver Twist?", "Charles Dickens", "Thomas Hardy", "Lewis Carroll", "Wilkie Collins"], ["Who wrote The Adventures of Tom Sawyer?", "Mark Twain", "Jack London", "Herman Melville", "John Steinbeck"], ["Who wrote Charlie and the Chocolate Factory?", "Roald Dahl", "Dr. Seuss", "E. B. White", "A. A. Milne"], ["Who wrote Charlotte's Web?", "E. B. White", "Beatrix Potter", "Roald Dahl", "Judy Blume"], ["Who composed the Ninth Symphony known for Ode to Joy?", "Beethoven", "Mozart", "Brahms", "Haydn"], ["Which instrument did Louis Armstrong famously play?", "Trumpet", "Saxophone", "Piano", "Clarinet"], ["How many players are on a volleyball team on court?", "Six", "Five", "Seven", "Eight"], ["How often are the Summer Olympics usually held?", "Every four years", "Every two years", "Every three years", "Every five years"], ["In which sport would you perform a slam dunk?", "Basketball", "Tennis", "Cricket", "Golf"], ["What is the maximum score with one dart on a standard board?", "60", "50", "40", "100"], ["What is 12 multiplied by 12?", "144", "124", "132", "154"], ["What is 25 percent of 80?", "20", "15", "25", "40"], ["What is the next prime number after 7?", "11", "9", "13", "8"], ["How many degrees are in a triangle's angles combined?", "180", "90", "270", "360"], ["What is the value of pi to two decimals?", "3.14", "3.41", "2.72", "3.12"], ["Which gas do fizzy drinks contain?", "Carbon dioxide", "Nitrous oxide", "Methane", "Hydrogen"], ["What is the center of an atom called?", "Nucleus", "Electron shell", "Membrane", "Core ring"], ["Which particle carries a negative charge?", "Electron", "Proton", "Neutron", "Photon"], ["What force pulls objects toward Earth?", "Gravity", "Friction", "Magnetism", "Tension"], ["What is the study of weather called?", "Meteorology", "Geology", "Astronomy", "Ecology"], ["What is the study of rocks called?", "Geology", "Biology", "Botany", "Zoology"], ["Which animal is the largest living reptile?", "Saltwater crocodile", "Komodo dragon", "Green anaconda", "Leatherback turtle"], ["Which mammal lays eggs?", "Platypus", "Beaver", "Bat", "Dolphin"], ["What do you call an animal that eats only plants?", "Herbivore", "Carnivore", "Omnivore", "Insectivore"], ["Which organ filters blood to make urine?", "Kidney", "Lung", "Stomach", "Pancreas"], ["What is the main pigment that makes blood red?", "Hemoglobin", "Melanin", "Keratin", "Chlorophyll"], ["Which ancient people built pyramids at Giza?", "Egyptians", "Romans", "Greeks", "Vikings"], ["Who was the British prime minister for most of World War II?", "Winston Churchill", "Neville Chamberlain", "Clement Attlee", "Anthony Eden"], ["Who was the 16th president of the United States?", "Abraham Lincoln", "Andrew Jackson", "Ulysses Grant", "James Polk"], ["In which year did Columbus first reach the Americas?", "1492", "1392", "1592", "1520"], ["Which ship carried the Pilgrims to America in 1620?", "Mayflower", "Santa Maria", "Endeavour", "Beagle"], ["What is the currency of the United Kingdom?", "Pound sterling", "Euro", "Franc", "Krone"], ["What is the currency of India?", "Rupee", "Rial", "Peso", "Taka"], ["Which language is mainly spoken in Brazil?", "Portuguese", "Spanish", "French", "Italian"], ["Which country is famous for inventing pizza in its modern form?", "Italy", "Greece", "Spain", "France"], ["What is the main ingredient in hummus?", "Chickpeas", "Lentils", "Kidney beans", "Peanuts"], ["Which food is sushi usually made with?", "Vinegared rice", "Couscous", "Noodles", "Barley"], ["How many cards are in a standard deck without jokers?", "52", "48", "50", "54"], ["Which chess piece moves in an L shape?", "Knight", "Bishop", "Rook", "Queen"], ["What is the Roman numeral for 50?", "L", "C", "X", "V"], ["Which shape has six square faces?", "Cube", "Pyramid", "Prism with triangles", "Cylinder"]], [["What is the capital of Azerbaijan?", "Baku", "Tbilisi", "Yerevan", "Ashgabat"], ["What is the capital of Paraguay?", "Asunción", "Sucre", "Quito", "Montevideo"], ["What is the capital of Laos?", "Vientiane", "Phnom Penh", "Luang Prabang", "Hanoi"], ["What is the capital of Eritrea?", "Asmara", "Djibouti", "Khartoum", "Mogadishu"], ["What is the capital of Suriname?", "Paramaribo", "Georgetown", "Cayenne", "Caracas"], ["What is the capital of Brunei?", "Bandar Seri Begawan", "Kuala Belait", "Kota Kinabalu", "Dili"], ["What is the capital of Lesotho?", "Maseru", "Mbabane", "Gaborone", "Windhoek"], ["What is the capital of Tajikistan?", "Dushanbe", "Bishkek", "Samarkand", "Ashgabat"], ["What is the capital of Fiji?", "Suva", "Nadi", "Apia", "Port Vila"], ["What is the capital of Liechtenstein?", "Vaduz", "Schaan", "Bern", "Andorra la Vella"], ["What is the chemical symbol for mercury?", "Hg", "Me", "Mr", "Mc"], ["What is the chemical symbol for tin?", "Sn", "Ti", "Tn", "St"], ["Which element has atomic number 1?", "Hydrogen", "Helium", "Lithium", "Oxygen"], ["Which element has atomic number 6?", "Carbon", "Nitrogen", "Boron", "Oxygen"], ["Which element has atomic number 79?", "Gold", "Silver", "Platinum", "Lead"], ["Which metal is the least dense at room temperature?", "Lithium", "Aluminium", "Magnesium", "Sodium"], ["What is the most abundant element in Earth's crust by mass?", "Oxygen", "Silicon", "Iron", "Aluminium"], ["What is the SI unit of electrical resistance?", "Ohm", "Volt", "Ampere", "Siemens"], ["What is the SI unit of frequency?", "Hertz", "Becquerel", "Decibel", "Lumen"], ["What is the SI unit of luminous intensity?", "Candela", "Lux", "Lumen", "Kelvin"], ["Which scientist proposed the three laws of planetary motion?", "Johannes Kepler", "Tycho Brahe", "Nicolaus Copernicus", "Edmond Halley"], ["Who is credited with discovering radium with Pierre Curie?", "Marie Curie", "Lise Meitner", "Rosalind Franklin", "Irène Joliot-Curie"], ["Who discovered the planet Uranus?", "William Herschel", "Galileo Galilei", "Urbain Le Verrier", "Clyde Tombaugh"], ["Who discovered Pluto in 1930?", "Clyde Tombaugh", "Percival Lowell", "William Herschel", "Edwin Hubble"], ["Which is the largest volcano on Mars?", "Olympus Mons", "Elysium Mons", "Ascraeus Mons", "Maxwell Montes"], ["Which is the largest dwarf planet by diameter?", "Pluto", "Eris", "Ceres", "Haumea"], ["What is the largest moon of Neptune?", "Triton", "Nereid", "Proteus", "Oberon"], ["What is the capital of Armenia?", "Yerevan", "Baku", "Tbilisi", "Tashkent"], ["What is the deepest known ocean trench?", "Mariana Trench", "Tonga Trench", "Java Trench", "Puerto Rico Trench"], ["What is the highest mountain in Africa?", "Kilimanjaro", "Mount Kenya", "Rwenzori", "Ras Dashen"], ["What is the highest mountain in South America?", "Aconcagua", "Chimborazo", "Huascarán", "Cotopaxi"], ["Which river carries the largest volume of water?", "Amazon", "Nile", "Congo", "Yangtze"], ["Which country has the longest coastline?", "Canada", "Indonesia", "Norway", "Australia"], ["Which country is completely surrounded by South Africa?", "Lesotho", "Eswatini", "Botswana", "Malawi"], ["Which canal links the Mediterranean and Red seas?", "Suez Canal", "Panama Canal", "Kiel Canal", "Corinth Canal"], ["In what year did the American Civil War end?", "1865", "1861", "1863", "1870"], ["In what year did the Russian October Revolution occur?", "1917", "1905", "1914", "1922"], ["In what year did World War I begin?", "1914", "1912", "1916", "1918"], ["In what year did India gain independence?", "1947", "1945", "1950", "1952"], ["Who was the first emperor of Rome?", "Augustus", "Julius Caesar", "Tiberius", "Nero"], ["Who was the first emperor of a unified China?", "Qin Shi Huang", "Han Wudi", "Kublai Khan", "Sun Yat-sen"], ["Which queen ruled Britain from 1837 to 1901?", "Victoria", "Anne", "Elizabeth I", "Mary II"], ["Which Macedonian king conquered the Persian Empire?", "Alexander the Great", "Philip II", "Ptolemy I", "Darius III"], ["Who sailed the first expedition that circled the globe, though he died on the way?", "Ferdinand Magellan", "Vasco da Gama", "Francis Drake", "James Cook"], ["Who wrote the novel Don Quixote?", "Miguel de Cervantes", "Lope de Vega", "Federico García Lorca", "Calderón de la Barca"], ["Who wrote War and Peace?", "Leo Tolstoy", "Fyodor Dostoevsky", "Ivan Turgenev", "Nikolai Gogol"], ["Who wrote Les Misérables?", "Victor Hugo", "Alexandre Dumas", "Émile Zola", "Gustave Flaubert"], ["Who wrote Moby-Dick?", "Herman Melville", "Nathaniel Hawthorne", "Edgar Allan Poe", "Joseph Conrad"], ["Who wrote the dystopian novel Brave New World?", "Aldous Huxley", "George Orwell", "Ray Bradbury", "H. G. Wells"], ["Who wrote the epic poem Paradise Lost?", "John Milton", "John Donne", "Alexander Pope", "William Blake"], ["Who sculpted The Thinker?", "Auguste Rodin", "Donatello", "Constantin Brâncuși", "Henry Moore"], ["Who painted Girl with a Pearl Earring?", "Johannes Vermeer", "Rembrandt", "Frans Hals", "Jan Steen"], ["Who painted The Birth of Venus?", "Sandro Botticelli", "Titian", "Raphael", "Caravaggio"], ["Who composed the opera Carmen?", "Georges Bizet", "Giacomo Puccini", "Jules Massenet", "Giuseppe Verdi"], ["Who composed Swan Lake?", "Tchaikovsky", "Stravinsky", "Prokofiev", "Rachmaninoff"], ["Who composed Clair de Lune for piano?", "Claude Debussy", "Maurice Ravel", "Erik Satie", "Frédéric Chopin"], ["What is a group of crows traditionally called?", "Murder", "Parliament", "Gaggle", "Charm"], ["What is a group of owls traditionally called?", "Parliament", "Murder", "Exaltation", "Pod"], ["How many bones are in a typical adult human hand, including the wrist?", "27", "19", "33", "14"], ["Which part of the brain mainly coordinates balance?", "Cerebellum", "Hippocampus", "Thalamus", "Frontal lobe"], ["What is the study of insects called?", "Entomology", "Etymology", "Ornithology", "Herpetology"], ["What is the study of birds called?", "Ornithology", "Ichthyology", "Entomology", "Mammalogy"], ["What is the fear of heights called?", "Acrophobia", "Agoraphobia", "Claustrophobia", "Aerophobia"], ["What is the square root of 625?", "25", "15", "35", "45"], ["What is 2 to the power of 10?", "1024", "1000", "512", "2048"], ["What is the capital of Namibia?", "Windhoek", "Gaborone", "Lusaka", "Harare"], ["Which element has the chemical symbol Mn?", "Manganese", "Magnesium", "Molybdenum", "Meitnerium"]]];
+const DAILY=BANK.map(b=>b.length);BANK.forEach((b,t)=>b.push(...MORE[t]));
+const TIERS=[["Easy","Common"],["Medium","Rare"],["Hard","Legendary"],["Mythic","Mythic"],["Super Rare","Super Rare"],["Curio","Curio"]];
+const VARIANTS=["Classic","Golden","Prismatic","Silver","Frosted","Ember","Shadow","Celestial"];
+const MARK=["⚪","✨","🌈","🥈","❄️","🔥","🌑","💫"];
+const ORDER=[0,3,4,5,1,6,2,7];
+const ODDS=[[50,20,12,9,6,2,1,.3],[35,20,15,13,10,5,2,.7],[20,18,17,15,15,9,6,2]];
+const opened={};
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// shares of 1000 (tenths of a percent) that always add up exactly
+function share(w){const sum=w.reduce((a,b)=>a+b),raw=w.map(x=>x/sum*1000),out=raw.map(Math.floor);
+  let left=1000-out.reduce((a,b)=>a+b);
+  raw.map((x,i)=>[x-out[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(([,i])=>out[i]++);return out}
+function oddsFor(t,i){const r=rng(t*1000+i+1);
+  return{versions:share(ODDS[t].map(x=>x*(.7+r()*.6))),items:share(ITEMS[t].map(()=>1+r()*3)),
+    up:t===1?4:t===2?3:null,
+    chance:t===1?100+Math.floor(rng(i+9000)()*101):t===2?20+Math.floor(rng(i+5000)()*41):0}}
+function pick(units){let roll=Math.random()*1000,i=0;while(i<units.length-1&&roll>=units[i]){roll-=units[i];i++}return i}
+const pct=u=>(u/10).toFixed(1)+"%";
+function questionIndex(t,d){const len=DAILY[t];return((dayNum(d)%len)+len)%len}
+const itemKey=(t,i,v)=>t+"-"+i+(v?"-"+v:"");
+const KEY="curio-trivia-v1", $=id=>document.getElementById(id);
+const blank=()=>({days:{},items:{},earned:0,spent:0});
+let state=blank(), ref=null, ready=false, loaded=false, shown="";
+try{state=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dayNum(s){const [y,m,d]=s.split("-").map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2026,11,28))/864e5)}
+function order(seed){let x=seed*9301+49297;const a=[0,1,2,3];for(let i=3;i>0;i--){x=(x*9301+49297)%233280;const j=Math.floor(x/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function merge(a,b){const out=blank();
+  for(const s of [b,a]){for(const d in s.days||{})out.days[d]=Object.assign({},out.days[d],s.days[d]);
+    for(const k in s.items||{}){const o=out.items[k],n=s.items[k];out.items[k]=o?{d:o.d<n.d?o.d:n.d,n:Math.max(o.n,n.n)}:n}}
+  if(a.at||b.at){const newer=(a.at||0)>=(b.at||0)?a:b;out.items=Object.assign({},newer.items);out.at=newer.at}
+  if(a.name||b.name)out.name=a.name||b.name;
+  if(a.event||b.event)out.event=Object.assign({},b.event,a.event);
+  for(const k of ["earned","spent"])out[k]=Math.max(a[k]||0,b[k]||0);
+  return out}
+let queue=Promise.resolve();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  if(ref&&loaded)queue=queue.then(()=>ref.set(JSON.parse(JSON.stringify(state)))).catch(()=>{$("status").textContent="Couldn't save online. Your progress is kept in this browser."})}
+const COINS=[10,20,40], ENDLESS_COINS=[5,10,15], balance=()=>(state.earned||0)-(state.spent||0);
+const SHELVES=[0,1,4,2,3], RARITY_PRICE=[50,75,300,1000,150], VERSION_PRICE=[80,775,3000,115,250,500,1000,10000];
+const RARITY_ODDS=[500,280,120,80,20], BOX_VERSIONS=[345,200,150,130,100,50,20,5]; // tenths of a percent, in SHELVES and ORDER order
+const any=list=>Math.floor(Math.random()*list.length);
+// a duplicate climbs to the next version you don't have yet; only the top version stacks
+function addItem(key,d){
+  const [t,i,v=0]=key.split("-").map(Number);let k=ORDER.indexOf(v);
+  while(k<ORDER.length-1&&state.items[itemKey(t,i,ORDER[k])])k++;
+  const to=itemKey(t,i,ORDER[k]),have=state.items[to];state.items[to]=have?{d:have.d,n:have.n+1}:{d,n:1};
+  if(loaded)state.at=Date.now();
+  return key}
+// moves up any extra copies already in the collection
+function settle(){let moved=false;
+  ITEMS.forEach((list,t)=>list.forEach((_,i)=>{
+    for(let k=0;k<ORDER.length-1;k++){const e=state.items[itemKey(t,i,ORDER[k])];if(!e||e.n<2)continue;
+      const to=itemKey(t,i,ORDER[k+1]),up=state.items[to];
+      state.items[to]=up?{d:up.d,n:up.n+e.n-1}:{d:e.d,n:e.n-1};
+      state.items[itemKey(t,i,ORDER[k])]={d:e.d,n:1};moved=true}}));
+  if(moved)state.at=Date.now();return moved}
+const DOUBLE=.1;
+// ---- Curio rarity: the rarest. Each item comes in every variation. ----
+ITEMS[5]=[["🐈‍⬛","Midnight cat"],["🪩","Rainbow orb"],["🌟","First star"]];
+const CURIO_ODDS=[600,300,100], CURIO_PRICE=50000;
+function curioDrop(){const i=pick(CURIO_ODDS),rolled=ORDER[pick(BOX_VERSIONS)],had=!!state.items[itemKey(5,i,rolled)];
+  const key=addBox(5,i,rolled,today()),v=+(key.split("-")[2]||0);
+  return{i,v,had,name:MARK[v]+" "+ITEMS[5][i][0]+" "+VARIANTS[v]+" "+ITEMS[5][i][1]}}
+function buyCurio(){
+  if(!ready||balance()<CURIO_PRICE)return;
+  state.spent=(state.spent||0)+CURIO_PRICE;
+  const a=curioDrop(),note=a.had?" · Duplicate":" · New!";
+  $("opened").hidden=false;$("opened").className="card";
+  $("opened").replaceChildren(el("div","q",a.name),el("div","tier t5","Curio"+note));
+  if(Math.random()<DOUBLE){const b=curioDrop();$("opened").append(el("div","res","Double drop! "+b.name));reveals.push([5,b.i,b.v," · Double drop!"])}
+  save();render();animateBox(5,a.i,a.v,note)}
+function renderCurioShop(){
+  const c=el("div","card box curio");c.append(el("b","","🏺"),el("div","tier t5","Curio box"),el("small","","Midnight cat 60%, Rainbow orb 30%, First star 10%. Any variation, same version odds as rarity boxes."));
+  const b=el("button","",CURIO_PRICE+" coins");b.disabled=!ready||balance()<CURIO_PRICE;b.onclick=buyCurio;c.append(b);
+  $("curio-box").replaceChildren(c)}
+function renderCurios(){
+  const shelf=el("div","shelf");let found=0;
+  for(const v of ORDER)ITEMS[5].forEach(([icon,name],i)=>{const have=state.items[itemKey(5,i,v)],s=el("div","slot t5"+(have?" v"+v:" empty"));
+    s.append(el("b","",have?icon:"?"),el("span","",have?name+(have.n>1?" ×"+have.n:""):"Not found"),el("small","t5",MARK[v]+" "+VARIANTS[v]));
+    if(have){found++;s.title="First won "+have.d}shelf.append(s)});
+  const area=el("details","area curio"),head=el("summary","","🏺 Curio");
+  head.append(el("span","mute"," "+found+" of "+ITEMS[5].length*ORDER.length+" found"));
+  area.open=opened.curio??true;head.onclick=()=>{opened.curio=!area.open};
+  area.append(head,el("p","mute","The rarest rarity. Only from the Curio box in the Shop."),shelf);
+  return{area,found}}
+// adds an item and returns the key it landed on after any move up
+function addBox(t,i,v,d){let k=ORDER.indexOf(v);while(k<ORDER.length-1&&state.items[itemKey(t,i,ORDER[k])])k++;
+  addItem(itemKey(t,i,v),d);return itemKey(t,i,ORDER[k])}
+function buy(kind,x){
+  const price=(kind==="rarity"?RARITY_PRICE:VERSION_PRICE)[x];if(!ready||balance()<price)return;
+  const t=kind==="rarity"?x:SHELVES[pick(RARITY_ODDS)], v=kind==="rarity"?ORDER[pick(BOX_VERSIONS)]:x, i=any(ITEMS[t]);
+  const fresh=!state.items[itemKey(t,i,v)];
+  let up=ORDER.indexOf(v);while(up<ORDER.length-1&&state.items[itemKey(t,i,ORDER[up])])up++;
+  const note=fresh?" · New!":ORDER[up]===v?" · Duplicate":" · Duplicate, moved up to "+VARIANTS[ORDER[up]];
+  state.spent=(state.spent||0)+price;addItem(itemKey(t,i,v),today());
+  const [icon,name]=ITEMS[t][i];
+  $("opened").hidden=false;$("opened").className="card";
+  $("opened").replaceChildren(el("div","q",MARK[v]+" "+icon+" "+VARIANTS[v]+" "+name),el("div","tier t"+t,TIERS[t][1]+note));
+  if(Math.random()<DOUBLE){
+    const t2=kind==="rarity"?x:SHELVES[pick(RARITY_ODDS)], v2=kind==="rarity"?ORDER[pick(BOX_VERSIONS)]:x, i2=any(ITEMS[t2]);
+    const key=addBox(t2,i2,v2,today()),[a,b,c=0]=key.split("-").map(Number),had=state.items[key].n>1;
+    $("opened").append(el("div","res","Double drop! "+MARK[c]+" "+ITEMS[a][b][0]+" "+VARIANTS[c]+" "+ITEMS[a][b][1]));
+    reveals.push([a,b,c," · Double drop!"+(had?" Duplicate":"")])}
+  save();render();animateBox(t,i,v,note)}
+let timer=0,finish=null;
+function animateBox(t,i,v,note){
+  const dlg=$("reveal"),[icon,name]=ITEMS[t][i],go=$("reveal-go");
+  if(!dlg.showModal)return;
+  clearTimeout(timer);$("opened").hidden=true;
+  $("stage").replaceChildren(el("div","gift","🎁"));$("reveal-text").textContent="Opening…";go.textContent="Skip";
+  finish=()=>{clearTimeout(timer);finish=null;$("opened").hidden=!$("opened").childNodes.length;
+    const card=el("div","slot t"+t+" v"+v);card.append(el("b","",icon),el("span","",VARIANTS[v]+" "+name));
+    const sparks=Array.from({length:14},(_,k)=>{const s=el("i","spark",k%2?"✨":MARK[v]),a=k/14*2*Math.PI;
+      s.style.setProperty("--x",Math.cos(a)*140+"px");s.style.setProperty("--y",Math.sin(a)*105+"px");return s});
+    $("stage").replaceChildren(card,...sparks);
+    $("reveal-text").textContent=TIERS[t][1]+note;go.textContent="Collect"};
+  go.onclick=()=>finish?finish():dlg.close();
+  dlg.showModal();
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)finish();else timer=setTimeout(finish,1200)}
+function renderShop(){
+  const box=(kind,x,mark,title,note,cls)=>{const price=(kind==="rarity"?RARITY_PRICE:VERSION_PRICE)[x];
+    const c=el("div","card box");c.append(el("b","",mark),el("div","tier "+cls,title),el("small","",note));
+    const b=el("button","",price+" coins");b.setAttribute("aria-label","Buy "+title+" for "+price+" coins");
+    b.disabled=!ready||balance()<price;b.onclick=()=>buy(kind,x);c.append(b);return c};
+  $("rarity-boxes").replaceChildren(...SHELVES.map(t=>box("rarity",t,"🎁",TIERS[t][1]+" box",ITEMS[t].length+" possible items","t"+t)));
+  $("version-boxes").replaceChildren(...ORDER.map(v=>box("version",v,MARK[v],VARIANTS[v]+" box","Always "+VARIANTS[v],"")));
+  renderCurioShop();
+  $("coins").textContent="🪙 "+balance()+" coins"}
+function reward(t,i,d){
+  state.earned=(state.earned||0)+COINS[t];
+  const odds=oddsFor(t,i),v=ORDER[pick(odds.versions)];
+  const key=Math.random()*1000<odds.chance?itemKey(odds.up,Math.floor(Math.random()*ITEMS[odds.up].length),v):itemKey(t,pick(odds.items),v);
+  return addItem(key,d)}
+// endless mode: each difficulty deals from a shuffled deck, so nothing repeats until the deck runs out
+// ---- New Year event: New Year's Eve plus six days ----
+const EVENT_START="2026-12-31", EVENT_END="2027-01-06", EVENT_COINS=10;
+const eventOn=()=>today()>=EVENT_START&&today()<=EVENT_END;
+const EVENT=[ // question, right answer, three wrong answers, item icon, item name
+  ["In which city does the Times Square ball drop?","New York City","Chicago","Los Angeles","Boston","🎆","Midnight firework"],
+  ["Which song is traditionally sung as the new year begins?","Auld Lang Syne","Danny Boy","Jingle Bells","Amazing Grace","🎉","Party popper"],
+  ["Which Scottish poet is credited with the words of Auld Lang Syne?","Robert Burns","Walter Scott","William Wordsworth","John Keats","🥂","Midnight toast"],
+  ["In Spain, how many grapes are traditionally eaten at midnight?","12","7","10","24","🍇","Lucky grapes"],
+  ["Which month is named after the Roman god Janus?","January","June","March","July","🕛","Twelve o'clock"],
+  ["Which of these countries reaches the new year first?","Kiribati","Japan","Brazil","Iceland","🎊","Confetti ball"],
+  ["What is the Scottish New Year's Eve celebration called?","Hogmanay","Samhain","Beltane","Michaelmas","🎇","Golden sparkler"],
+  ["In what year did a ball first drop in Times Square on New Year's Eve?","1907","1887","1927","1947","🎩","Party top hat"],
+  ["Which Australian city is famous for New Year fireworks over its Harbour Bridge?","Sydney","Melbourne","Perth","Brisbane","🎈","Countdown balloon"],
+  ["In Japan, how many times are temple bells traditionally rung at New Year?","108","12","50","365","🔔","New Year bell"]];
+const eventLeft=()=>EVENT.map((_,k)=>k).filter(k=>!state.event?.[k]);
+function eventCard(){
+  const k=round.ev,[q,...rest]=EVENT[k],opts=rest.slice(0,4),icon=rest[4],name=rest[5],r=round.r;
+  const card=el("section","card festive");card.append(el("div","badge","🎆 New Year question · exclusive item"),el("div","q",q));
+  const box=el("div","opts");
+  for(const o of round.shuffle){const b=el("button","",opts[o]);b.disabled=!!r||!ready;
+    if(r){if(o===0){b.classList.add("right");b.textContent="✓ "+opts[o]}else if(o===r.c){b.classList.add("wrong");b.textContent="✗ "+opts[o]}}
+    b.onclick=()=>answerEndless(o);box.append(b)}
+  card.append(box);
+  if(r)card.append(el("p","res "+(r.c===0?"ok":"no"),r.c===0?"Correct! You won the "+icon+" "+name+" and "+EVENT_COINS+" coins.":"Not this time. The answer was "+opts[0]+". This question can come back."));
+  return card}
+function renderEvent(){
+  const shelf=el("div","shelf");let found=0;
+  EVENT.forEach((e,k)=>{const have=state.event?.[k],s=el("div","slot"+(have?" festive":" empty"));
+    s.append(el("b","",have?e[5]:"?"),el("span","",have?e[6]:"Not found"),el("small","","Event"));
+    if(have){found++;s.title="Won "+have}shelf.append(s)});
+  const area=el("details","area"),head=el("summary","","🎆 New Year event");
+  head.append(el("span","mute"," "+found+" of "+EVENT.length+" found"));
+  const when=eventOn()?"On now until January 6. Play Endless to find New Year questions.":today()<EVENT_START?"Starts December 31 and runs through January 6.":"This event has ended.";
+  area.open=opened.event??true;head.onclick=()=>{opened.event=!area.open};
+  area.append(head,el("p","mute",when),shelf);return area}
+let level=-1,round=null,right=0,played=0,streak=0;const decks=[[],[],[]];
+function deal(){
+  const left=eventLeft(),prev=round?.ev;
+  // during the event, about 1 in 4 endless questions is a New Year one
+  if(eventOn()&&left.length&&prev==null&&Math.random()<.25){
+    round={t:-1,ev:left[Math.floor(Math.random()*left.length)],shuffle:order(Math.floor(Math.random()*100000)),r:null};return}
+  const t=level<0?Math.floor(Math.random()*3):level,last=round&&round.t===t?round.i:-1;
+  if(!decks[t].length){const d=BANK[t].map((_,i)=>i);for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+    if(d[d.length-1]===last)d.unshift(d.pop());decks[t]=d}
+  const d=today(),held=state.days[d]?.[t]?-1:questionIndex(t,d);
+  let i=decks[t].pop();if(i===held){if(!decks[t].length)decks[t]=BANK[t].map((_,k)=>k).filter(k=>k!==held&&k!==last);i=decks[t].pop()}
+  round={t,i,shuffle:order(Math.floor(Math.random()*100000)),r:null}}
+function answerEndless(choice){
+  if(round.r)return;
+  round.r={c:choice};played++;
+  if(choice===0){right++;streak++;
+    if(round.ev==null)state.earned=(state.earned||0)+ENDLESS_COINS[round.t];
+    else if(eventOn()){(state.event||(state.event={}))[round.ev]=today();state.earned=(state.earned||0)+EVENT_COINS}
+    save()}else streak=0;
+  render();$("next").focus({preventScroll:true})}
+function renderEndless(){
+  if(!round||(round.ev!=null&&!round.r&&!eventOn()))deal();
+  $("levels").replaceChildren(...["Mixed","Easy","Medium","Hard"].map((name,k)=>{const b=el("button","",name);
+    b.setAttribute("aria-pressed",level===k-1);
+    b.onclick=()=>{if(level===k-1)return;level=k-1;if(round.r||(level>=0&&round.t!==level))next();else render()};return b}));
+  // switching difficulty on an unanswered question keeps it in that deck for later
+  $("score").textContent=played?right+" of "+played+" correct · streak "+streak:"Play as long as you like. Correct answers earn coins: Easy 5, Medium 10, Hard 15.";
+  const card=round.ev!=null?eventCard():makeCard(round.t,round.i,round.r,round.shuffle,answerEndless,true);
+  if(round.r){const b=el("button","go","Next question");b.id="next";b.onclick=next;card.append(b)}
+  $("round").replaceChildren(card)}
+function next(){if(!round.r&&round.ev==null)decks[round.t].unshift(round.i);deal();render()}
+function makeCard(t,i,r,shuffle,onPick,endless){
+    const [level,rarity]=TIERS[t],[q,...opts]=BANK[t][i];
+    const card=el("section","card d"+t);card.append(el("div","badge","★".repeat(t+1)+"☆".repeat(2-t)+" "+level+" · "+(endless?ENDLESS_COINS[t]+" coins":rarity+" reward")),el("div","q",q));
+    const box=el("div","opts");
+    for(const o of shuffle){const b=el("button","",opts[o]);b.disabled=!!r||!ready;
+      if(r){if(o===0){b.classList.add("right");b.textContent="✓ "+opts[o]}else if(o===r.c){b.classList.add("wrong");b.textContent="✗ "+opts[o]}}
+      b.onclick=()=>onPick(o);box.append(b)}
+    card.append(box);
+    const odds=oddsFor(t,i),info=el("details","odds");info.append(el("summary","","Odds for this question"));
+    const table=(title,rows)=>{const d=el("div");d.append(el("b","",title));
+      for(const [label,u] of rows){const line=el("div","line");line.append(el("span","",label),el("span","",pct(u)));d.append(line)}return d};
+    const cols=el("div","cols");
+    cols.append(table("Version",ORDER.map((v,k)=>[MARK[v]+" "+VARIANTS[v],odds.versions[k]])),
+      table("Item",[...(odds.chance?ITEMS[odds.up].map(([icon,name])=>[icon+" "+name+" ("+TIERS[odds.up][1]+")",odds.chance/ITEMS[odds.up].length]):[]),
+        ...ITEMS[t].map(([icon,name],k)=>[icon+" "+name,odds.items[k]*(1000-odds.chance)/1000])]));
+    info.append(cols);if(!endless)card.append(info);
+    if(r&&endless)card.append(el("p","res "+(r.c===0?"ok":"no"),r.c===0?"Correct! +"+ENDLESS_COINS[t]+" coins.":"Not this time. No coins. The answer was "+opts[0]+"."));
+    else if(r){const [won,num,v=0]=r.item?r.item.split("-"):[];
+      const [icon,name]=r.item?ITEMS[+won][+num]:[];
+      card.append(el("p","res "+(r.item?"ok":"no"),r.item?"Correct! You won "+(won==="3"?"a MYTHIC: ":won==="4"?"a SUPER RARE: ":"")+MARK[v]+" "+icon+" "+VARIANTS[v]+" "+name+". +"+COINS[t]+" coins.":"Not this time. No reward. The answer was "+opts[0]+"."))}
+    return card}
+// all three daily questions right: one extra random item, same odds as the shop boxes
+function bonus(d){
+  const day=state.days[d];if(!day||day.bonus||![0,1,2].every(t=>day[t]&&day[t].c===0))return null;
+  const t=SHELVES[pick(RARITY_ODDS)],i=any(ITEMS[t]),v=ORDER[pick(BOX_VERSIONS)];
+  let k=ORDER.indexOf(v);while(k<ORDER.length-1&&state.items[itemKey(t,i,ORDER[k])])k++;
+  addItem(itemKey(t,i,v),d);day.bonus=itemKey(t,i,ORDER[k]);
+  return[t,i,ORDER[k],state.items[day.bonus].n>1?" · Duplicate":" · New!"]}
+// daily streak: finish all three questions (right or wrong) on consecutive days
+const finished=d=>[0,1,2].every(t=>state.days[d]?.[t]);
+function dayBefore(s){const [y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d-1)).toISOString().slice(0,10)}
+function streakOn(d){let n=0;while(finished(d)){if(state.days[d].streak)return n+state.days[d].streak;n++;d=dayBefore(d)}return n}
+// the streak box has the same odds as a Rare reward from the Medium question
+function streakBox(d){
+  if(!finished(d)||state.days[d].box)return null;
+  const day=state.days[d],t=Math.random()*1000<150?4:1,i=any(ITEMS[t]),v=ORDER[pick(share(ODDS[1]))];
+  let k=ORDER.indexOf(v);while(k<ORDER.length-1&&state.items[itemKey(t,i,ORDER[k])])k++;
+  day.streak=streakOn(d);addItem(itemKey(t,i,v),d);day.box=itemKey(t,i,ORDER[k]);
+  const won=[[t,i,ORDER[k]," · "+day.streak+"-day streak box"]];
+  if(Math.random()<DOUBLE){const t2=Math.random()*1000<150?4:1;
+    day.box2=addBox(t2,any(ITEMS[t2]),ORDER[pick(share(ODDS[1]))],d);won.push([...day.box2.split("-").map(Number).concat(0).slice(0,3)," · Double drop!"])}
+  return won}
+const reveals=[];
+function showReveal(){const n=reveals.shift();if(n)animateBox(...n)}
+$("reveal").addEventListener("close",showReveal);
+function answer(tier,choice){
+  const d=today(); if(d!==shown){render();return}
+  const day=state.days[d]||(state.days[d]={}); if(day[tier])return;
+  const r={c:choice};
+  if(choice===0)r.item=reward(tier,questionIndex(tier,d),d);
+  day[tier]=r;
+  for(const old of Object.keys(state.days).sort().slice(0,-60))delete state.days[old];
+  const won=bonus(d),box=streakBox(d);
+  save();render();reveals.push(...[won].filter(Boolean),...(box||[]));showReveal()}
+function render(){
+  $("who").textContent=state.name||"";
+  shown=today();const n=dayNum(shown),day=state.days[shown]||{};
+  $("today").replaceChildren(...[0,1,2].map(t=>{
+    const i=questionIndex(t,shown),r=day[t];
+    return makeCard(t,i,r,order(n*3+t+1000),o=>answer(t,o))}));
+  if(day.bonus){const [t,i,v=0]=day.bonus.split("-").map(Number),[icon,name]=ITEMS[t][i],c=el("div","card");
+    c.append(el("div","q","🎉 All three correct! Bonus item:"),el("div","res",MARK[v]+" "+icon+" "+VARIANTS[v]+" "+name),el("div","tier t"+t,TIERS[t][1]));$("today").append(c)}
+  if(day.box){const [t,i,v=0]=day.box.split("-").map(Number),[icon,name]=ITEMS[t][i],c=el("div","card");
+    c.append(el("div","q","🎁 Streak box:"),el("div","res",MARK[v]+" "+icon+" "+VARIANTS[v]+" "+name),el("div","tier t"+t,TIERS[t][1]));
+    if(day.box2){const [a,b,w=0]=day.box2.split("-").map(Number);c.append(el("div","res","Double drop! "+MARK[w]+" "+ITEMS[a][b][0]+" "+VARIANTS[w]+" "+ITEMS[a][b][1]))}
+    $("today").append(c)}
+  const run=finished(shown)?streakOn(shown):streakOn(dayBefore(shown));
+  $("today").prepend(el("p","coins","🔥 Daily streak: "+run+(run===1?" day":" days")+(finished(shown)?"":" · finish today's three for a mystery box")));
+  if([0,1,2].every(t=>day[t]))$("today").append(el("p","mute","All done for today. New questions arrive at midnight."));
+  let owned=0,total=0;
+  $("cabinet").replaceChildren(...ORDER.map(v=>{
+    const shelf=el("div","shelf");let found=0,all=0;
+    for(const t of [0,1,4,2,3])ITEMS[t].forEach(([icon,name],i)=>{
+      const have=state.items[itemKey(t,i,v)];all++;if(have)found++;
+      const s=el("div","slot t"+t+(have?" v"+v:" empty"));
+      s.append(el("b","",have?icon:"?"),el("span","",have?name+(have.n>1?" ×"+have.n:""):"Not found"),el("small","t"+t,TIERS[t][1]));
+      if(have)s.title="First won "+have.d;shelf.append(s)});
+    owned+=found;total+=all;
+    const area=el("details","area"),head=el("summary","",MARK[v]+" "+VARIANTS[v]);
+    head.append(el("span","mute"," "+found+" of "+all+" found"));
+    area.open=opened[v]??found>0;
+    head.onclick=()=>{opened[v]=!area.open};
+    area.append(head,shelf);return area}));
+  renderRarest();
+  const curios=renderCurios();owned+=curios.found;total+=ITEMS[5].length*ORDER.length;
+  $("cabinet").prepend(curios.area,renderEvent());
+  $("count").textContent=owned+"/"+total;
+  $("bar").max=total;$("bar").value=owned;
+  const done=owned/total*100;
+  $("progress-text").textContent=owned+" of "+total+" · "+(done>0&&done<10?done.toFixed(1):Math.floor(done))+"%";
+  renderShop();renderEndless()}
+// rarest = lowest rarity chance times version chance, using the shop box odds
+function renderRarest(){
+  let best=null;
+  for(const k in state.items){const [t,i,v=0]=k.split("-").map(Number),item=ITEMS[t]?.[i];if(!item||!VARIANTS[v])continue;
+    const score=t===5?CURIO_ODDS[i]*BOX_VERSIONS[ORDER.indexOf(v)]/1e9:RARITY_ODDS[SHELVES.indexOf(t)]*BOX_VERSIONS[ORDER.indexOf(v)];
+    if(!best||score<best.score||(score===best.score&&state.items[k].d<best.d))best={t,v,item,score,d:state.items[k].d}}
+  const head=el("div","q","Your rarest item");
+  if(!best){$("rarest").replaceChildren(head,el("p","mute","Nothing yet. Win a curio to see it here."));return}
+  const slot=el("div","slot t"+best.t+" v"+best.v);
+  slot.append(el("b","",best.item[0]),el("span","",VARIANTS[best.v]+" "+best.item[1]),el("small","t"+best.t,MARK[best.v]+" "+TIERS[best.t][1]));
+  $("rarest").replaceChildren(head,slot)}
+const TABS={today:"quiz",endless:"forever",shop:"store",collection:"my-items"};
+function showTab(){const now=Object.keys(TABS).find(k=>location.hash==="#"+TABS[k])||"today";
+  for(const k in TABS){$(k).hidden=k!==now;$("tab-"+k).setAttribute("aria-selected",k===now)}}
+for(const k in TABS)$("tab-"+k).onclick=()=>{location.hash=TABS[k];showTab()};
+addEventListener("hashchange",showTab);showTab();
+render();
+const fallback=setTimeout(()=>{ready=true;render()},6000);
+(async()=>{
+  try{
+    const [db,user]=window.claude?.use?await Promise.all([claude.use("db"),claude.use("user")]):[];
+    const id=user&&await user.id();
+    if(db&&id){ref=db.doc("data/users/"+id+"/state");const snap=await ref.get();
+      if(snap.exists)state=merge(JSON.parse(JSON.stringify(snap.data())),state);
+      loaded=true;save()}
+    else $("status").textContent="Progress is saved in this browser only."
+  }catch(e){ref=null;$("status").textContent="Couldn't load online progress. Saving in this browser only."}
+  clearTimeout(fallback);const moved=settle(),extra=bonus(today()),box=streakBox(today());if(moved||extra||box)save();ready=true;render();askName()})();
+function askName(){const d=$("signup");if(!state.name&&d.showModal)d.showModal()}
+$("signup").addEventListener("cancel",e=>e.preventDefault());
+$("signup-form").onsubmit=e=>{e.preventDefault();const name=$("signup-name").value.trim();if(!name)return;
+  state.name=name;save();render();$("signup").close()};
+setInterval(()=>{if(today()!==shown)render()},30000);
+// ---- friends and trading (Supabase) ----
+const online=!!(CLOUD.url&&CLOUD.key), SKEY="curio-session";
+let session=null, version=0, joined=false, social={friends:[],requests:[],trades:[]}, pick2={who:"",theirs:{}}, leaders=[], note="", busy=0;
+try{session=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+async function http(path,body,token){
+  const h={apikey:CLOUD.key,"Content-Type":"application/json"};if(token)h.Authorization="Bearer "+token;
+  const r=await fetch(CLOUD.url.replace(/\/$/,"")+path,{method:"POST",headers:h,body:JSON.stringify(body)});
+  const text=await r.text(),data=text?JSON.parse(text):null;
+  if(!r.ok){const e=new Error(data?.message||data?.msg||"Something went wrong");e.status=r.status;throw e}
+  return data}
+function keep(s){session={access:s.access_token,refresh:s.refresh_token};try{localStorage.setItem(SKEY,JSON.stringify(session))}catch(e){}}
+async function signIn(){if(!session)keep(await http("/auth/v1/signup",{data:{}}))}
+async function rpc(name,args={}){
+  await signIn();
+  try{return await http("/rest/v1/rpc/"+name,args,session.access)}
+  catch(e){if(e.status!==401)throw e;
+    keep(await http("/auth/v1/token?grant_type=refresh_token",{refresh_token:session.refresh}));
+    return http("/rest/v1/rpc/"+name,args,session.access)}}
+function adopt(me){state=Object.assign(blank(),me.state,{name:me.username});version=me.version;if(settle())save();
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}render()}
+const localSave=save;
+save=function(){localSave();if(!joined)return;busy++;
+  queue=queue.then(async()=>{
+    if(await rpc("save_state",{new_state:state,expected:version}))version++;
+    else{adopt(await rpc("load_me"));$("status").textContent="Your collection changed (a trade or another device), so it was reloaded."}
+  }).catch(()=>{$("status").textContent="Offline: changes aren't saved online yet."}).finally(()=>busy--)};
+async function join(name){
+  await rpc("claim_username",{name});
+  const me=await rpc("load_me");joined=true;
+  if(me.state.items)adopt(me);else{version=me.version;state.name=me.username;save();render()}
+  $("status").textContent="Progress is saved online.";await refresh()}
+async function refresh(){
+  if(!joined||busy)return;
+  try{const me=await rpc("load_me");if(!busy&&me.version!==version)adopt(me);
+    social=await rpc("my_social");
+    leaders=await rpc("leaderboard").catch(()=>leaders);
+    if(pick2.who){if(social.friends.includes(pick2.who))pick2.theirs=await rpc("friend_items",{name:pick2.who})||{};else pick2.who=""}
+    renderFriends()}catch(e){}}
+async function act(fn){try{await queue;note=await fn()||""}catch(e){note=e.message}await refresh();renderFriends()}
+function label(k){const [t,i,v=0]=k.split("-").map(Number);return MARK[v]+" "+ITEMS[t][i][0]+" "+VARIANTS[v]+" "+ITEMS[t][i][1]+" ("+TIERS[t][1]+")"}
+function btn(text,fn,cls){const b=el("button",cls,text);b.type="button";b.onclick=fn;return b}
+function chooser(id,title,items){
+  const wrap=el("label","field",title),s=el("select"),old=$(id)?.value;s.id=id;
+  for(const k of Object.keys(items).sort()){const o=el("option","",label(k)+(items[k].n>1?" ×"+items[k].n:""));o.value=k;s.append(o)}
+  if(old&&items[old])s.value=old;wrap.append(s);return wrap}
+function renderFriends(){
+  const box=$("friends-body"),card=(...kids)=>{const c=el("div","card");c.append(...kids);return c};
+  if(!online){box.replaceChildren(card(el("p","","Online friends aren't set up yet. Follow the setup steps, then add your project URL and key to this file.")));return}
+  if(!joined){box.replaceChildren(card(el("p","",note||"Connecting…"),btn("Try again",start,"go")));return}
+  const typed=$("friend-name")?.value||"",focused=document.activeElement?.id==="friend-name";
+  const input=el("input");input.id="friend-name";input.maxLength=20;input.placeholder="Friend's username";input.value=typed;input.setAttribute("aria-label","Friend's username");
+  const form=card(el("div","q","Add a friend"),input,btn("Add friend",()=>{const name=input.value.trim();if(name)act(async()=>{const m=await rpc("add_friend",{name});$("friend-name").value="";return m})},"go"));
+  if(note)form.append(el("p","res",note));
+  const board=card(el("div","q","🏆 Top 10 players"),el("p","mute","Ranked by different items collected."));
+  leaders.forEach((p,n)=>{const line=el("div","line");line.append(el("span","",(n+1)+". "+p.name+(p.name===state.name?" (you)":"")),el("span","",p.items+(p.items===1?" item":" items")));
+    if(p.name===state.name)line.style.fontWeight="700";board.append(line)});
+  const out=[board,form];
+  for(const who of social.requests)out.push(card(el("div","q",who+" wants to be your friend"),
+    btn("Accept",()=>act(()=>rpc("add_friend",{name:who})),"go"),btn("Decline",()=>act(()=>rpc("remove_friend",{name:who})))));
+  for(const t of social.trades){
+    const c=card(el("div","q",t.mine?"Your offer to "+t.who:t.who+" offers a trade"),
+      el("p","","You give: "+label(t.mine?t.give:t.want)),el("p","","You get: "+label(t.mine?t.want:t.give)));
+    if(!t.mine)c.append(btn("Accept trade",()=>act(async()=>{await rpc("answer_trade",{trade:t.id,accept:true});return"Trade complete"}),"go"));
+    c.append(btn(t.mine?"Cancel offer":"Decline",()=>act(()=>rpc("answer_trade",{trade:t.id,accept:false}))));out.push(c)}
+  const list=card(el("div","q","Your friends"));
+  if(!social.friends.length)list.append(el("p","mute","No friends yet."));
+  for(const who of social.friends)list.append(btn("Trade with "+who,()=>{pick2={who,theirs:{}};act(async()=>{})}));
+  out.push(list);
+  if(pick2.who){
+    const c=card(el("div","q","Trade with "+pick2.who));
+    if(!Object.keys(state.items).length||!Object.keys(pick2.theirs).length)c.append(el("p","mute","You both need at least one item to trade."));
+    else c.append(chooser("give","You give",state.items),chooser("want","You get",pick2.theirs),
+      btn("Send offer",()=>act(async()=>{await rpc("offer_trade",{name:pick2.who,give:$("give").value,want:$("want").value});return"Offer sent"}),"go"));
+    c.append(btn("Remove friend",()=>{if(confirm("Remove "+pick2.who+"?")){const name=pick2.who;pick2={who:"",theirs:{}};act(()=>rpc("remove_friend",{name}))}}));
+    out.push(c)}
+  box.replaceChildren(...out);if(focused)input.focus()}
+async function start(){
+  if(!online){renderFriends();return}
+  note="";renderFriends();
+  try{
+    const me=session?await rpc("load_me"):null;
+    if(me){await join(me.username);$("signup").close()}else if(state.name)await join(state.name);
+  }catch(e){note=e.message;if(/taken/.test(e.message))showSignup(e.message)}
+  renderFriends()}
+function showSignup(msg){$("signup-error").textContent=msg;if(!$("signup").open)$("signup").showModal()}
+$("signup-form").onsubmit=async e=>{e.preventDefault();const name=$("signup-name").value.trim();if(!name)return;
+  if(online){try{await join(name)}catch(err){showSignup(err.message);return}}else{state.name=name;save();render()}
+  $("signup").close();renderFriends()};
+TABS.friends="pals";
+$("tab-friends").onclick=()=>{location.hash="pals";showTab();refresh()};
+showTab();start();if(!online){$("tab-friends").hidden=true;document.querySelector(".tabs").style.gridTemplateColumns="repeat(4,1fr)"}
+setInterval(()=>{if(!$("friends").contains(document.activeElement)||document.activeElement.tagName==="BUTTON")refresh()},15000);
+</script>
+</body>
+</html>
